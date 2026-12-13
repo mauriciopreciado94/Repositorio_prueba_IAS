@@ -47,3 +47,17 @@ Invoke-RestMethod -Method Post "http://localhost:8080/api/v1/transferencias" `
 ```
 
 Beneficiarios de CLI-000731: `B-01`, `B-02`, `B-03` y `B-04`. La fecha de ejecución debe ser un día hábil entre mañana y dentro de 60 días; si `2026-12-15` ya no cumple, cambia la fecha en los ejemplos.
+
+## Frontend (`frontend/`)
+
+Requisitos: Node 26 (Angular 22 lo soporta) y el backend corriendo en el puerto 8080.
+
+```powershell
+cd frontend
+npm install
+npm start      # http://localhost:4200; el proxy envía /api al backend
+npm test       # pruebas de reglas, servicio, pantalla y accesibilidad (axe)
+npm run build  # build de producción
+```
+
+La pantalla crea sola la sesión de CLI-000731 al abrirse. Si la sesión expira, la renueva y repite la petición una vez, sin perder lo escrito en el formulario.
