@@ -1,0 +1,114 @@
+<main class="contenedor">
+  <h1>Transferencias programadas</h1>
+
+  <section class="tarjeta" aria-labelledby="titulo-cupo">
+    <h2 id="titulo-cupo">Cupo por fecha</h2>
+
+    <div class="fila">
+      <label for="fecha-consulta">Fecha de ejecución a consultar</label>
+      <input id="fecha-consulta" type="date" [value]="fechaConsulta()" (change)="cambiarFechaConsulta($event)">
+    </div>
+
+    <p class="cupo" aria-live="polite">
+      @if (cargando()) {
+        Cargando la programación…
+      } @else if (programacion(); as p) {
+        Cupo disponible para {{ p.fecha }}: <strong>{{ formatear(p.cupoDisponible) }}</strong>
+        de {{ formatear(p.cupoDiario) }}.
+      }
+    </p>
+
+    @if (programacion(); as p) {
+      <table>
+        <caption>Transferencias programadas para {{ p.fecha }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Beneficiario</th>
+            <th scope="col">Monto</th>
+            <th scope="col">Concepto</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of p.transferencias; track t.id) {
+            <tr>
+              <td>{{ nombreBeneficiario(t.beneficiarioId) }}</td>
+              <td>{{ formatear(t.monto) }}</td>
+              <td>{{ t.concepto ?? '—' }}</td>
+              <td>{{ t.estado }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">No tienes transferencias para esta fecha.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  <section class="tarjeta" aria-labelledby="titulo-form">
+    <h2 id="titulo-form">Programar una transferencia</h2>
+
+    <div role="status" class="aviso" [class.error]="avisoEsError()">{{ aviso() }}</div>
+
+    <form [formGroup]="form" (ngSubmit)="enviar()" novalidate [attr.aria-busy]="enviando()">
+      <div class="campo">
+        <label for="beneficiarioId">Beneficiario</label>
+        <select id="beneficiarioId" formControlName="beneficiarioId" required
+                [attr.aria-invalid]="!!error('beneficiarioId')"
+                [attr.aria-describedby]="describir('beneficiarioId')"
+                (blur)="tocar('beneficiarioId')">
+          <option value="">Elige un beneficiario</option>
+          @for (b of programacion()?.beneficiarios ?? []; track b.id) {
+            <option [value]="b.id">{{ b.alias }} · {{ b.banco }} · cuenta terminada en {{ b.cuentaFinal }}</option>
+          }
+        </select>
+        @if (error('beneficiarioId'); as mensaje) {
+          <span class="error" id="error-beneficiarioId">{{ mensaje }}</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="monto">Monto en pesos (COP)</label>
+        <input id="monto" type="number" inputmode="numeric" step="1" min="10000" required
+               formControlName="monto" autocomplete="off"
+               [attr.aria-invalid]="!!error('monto')"
+               [attr.aria-describedby]="describir('monto', 'ayuda-monto')"
+               (blur)="tocar('monto')">
+        <span class="ayuda" id="ayuda-monto">Mínimo 10.000 COP, sin puntos ni decimales.</span>
+        @if (error('monto'); as mensaje) {
+          <span class="error" id="error-monto">{{ mensaje }}</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="fechaEjecucion">Fecha de ejecución</label>
+        <input id="fechaEjecucion" type="date" required formControlName="fechaEjecucion"
+               [attr.aria-invalid]="!!error('fechaEjecucion')"
+               [attr.aria-describedby]="describir('fechaEjecucion', 'ayuda-fechaEjecucion')"
+               (blur)="tocar('fechaEjecucion')">
+        <span class="ayuda" id="ayuda-fechaEjecucion">Día hábil entre mañana y dentro de 60 días.</span>
+        @if (error('fechaEjecucion'); as mensaje) {
+          <span class="error" id="error-fechaEjecucion">{{ mensaje }}</span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="concepto">Concepto (opcional)</label>
+        <input id="concepto" type="text" formControlName="concepto" autocomplete="off"
+               [attr.aria-invalid]="!!error('concepto')"
+               [attr.aria-describedby]="describir('concepto', 'ayuda-concepto')"
+               (blur)="tocar('concepto')">
+        <span class="ayuda" id="ayuda-concepto">Máximo 40 caracteres.</span>
+        @if (error('concepto'); as mensaje) {
+          <span class="error" id="error-concepto">{{ mensaje }}</span>
+        }
+      </div>
+
+      <button type="submit" class="boton" [attr.aria-disabled]="enviando()">
+        {{ enviando() ? 'Programando…' : 'Programar transferencia' }}
+      </button>
+    </form>
+  </section>
+</main>
