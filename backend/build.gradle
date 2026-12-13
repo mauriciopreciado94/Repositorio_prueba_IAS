@@ -33,5 +33,17 @@ dependencies {
 }
 
 tasks.named('test') {
-	useJUnitPlatform()
+	useJUnitPlatform {
+		excludeTags 'rendimiento'
+	}
+}
+
+tasks.register('rendimiento', Test) {
+	description = 'Genera 50.000 transferencias y mide el p95 de los endpoints (tarda más).'
+	group = 'verification'
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	useJUnitPlatform {
+		includeTags 'rendimiento'
+	}
 }
