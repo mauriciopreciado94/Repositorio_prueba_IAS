@@ -6,7 +6,8 @@ import com.ias.transferencias.programacion.domain.EstadoTransferencia;
 import com.ias.transferencias.programacion.domain.TipoCuenta;
 import com.ias.transferencias.programacion.domain.Transferencia;
 import com.ias.transferencias.programacion.domain.TransferenciaRepository;
-import lombok.RequiredArgsConstructor;
+import com.ias.transferencias.sesion.SesionService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
@@ -21,17 +22,30 @@ import java.util.List;
  * La base es en memoria, así que sin esto no habría nada que consultar.
  */
 @Component
-@RequiredArgsConstructor
 public class DatosEjemploCargador implements ApplicationRunner {
 
     public static final String CLIENTE_DEMO = "CLI-000731";
 
     private final BeneficiarioRepository beneficiarios;
     private final TransferenciaRepository transferencias;
+    private final SesionService sesiones;
+    private final String sesionDemoId;
+
+    public DatosEjemploCargador(BeneficiarioRepository beneficiarios,
+                                TransferenciaRepository transferencias,
+                                SesionService sesiones,
+                                @Value("${app.sesion.demo-id}") String sesionDemoId) {
+        this.beneficiarios = beneficiarios;
+        this.transferencias = transferencias;
+        this.sesiones = sesiones;
+        this.sesionDemoId = sesionDemoId;
+    }
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        sesiones.iniciar(sesionDemoId, CLIENTE_DEMO);
+
         var b01 = beneficiario("B-01", "Arriendo apto", "Banco Cordillera", TipoCuenta.AHORROS, "40521877314", "2025-03-02T14:05:00Z");
         var b02 = beneficiario("B-02", "Mamá", "Banco del Valle", TipoCuenta.AHORROS, "0098345521", "2024-11-20T19:40:00Z");
         var b03 = beneficiario("B-03", "Colegio Sofía", "Banco Andino", TipoCuenta.CORRIENTE, "77120045893", "2026-06-11T13:15:00Z");
