@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import axe from 'axe-core';
 
 import { TransferenciasProgramadasComponent } from './transferencias-programadas.component';
 import { Programacion } from './programacion.models';
@@ -126,7 +127,29 @@ describe('TransferenciasProgramadasComponent', () => {
     const segunda = montarPantalla();
     expect(campo<HTMLInputElement>(segunda, '#monto').value).toBe('250000');
   });
+
+  describe('accesibilidad (WCAG 2.2 AA, revisión automática)', () => {
+    it('no tiene infracciones con los datos cargados', async () => {
+      const fixture = montarPantalla();
+      expect(await violacionesDe(fixture.nativeElement)).toEqual([]);
+    });
+
+    it('no tiene infracciones con los errores visibles', async () => {
+      const fixture = montarPantalla();
+      enviar(fixture);
+      expect(await violacionesDe(fixture.nativeElement)).toEqual([]);
+    });
+  });
 });
+
+async function violacionesDe(elemento: HTMLElement): Promise<string[]> {
+  const resultado = await axe.run(elemento, {
+    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
+    // jsdom no calcula colores reales: el contraste se revisa a mano y se documenta en DECISIONES.md.
+    rules: { 'color-contrast': { enabled: false } },
+  });
+  return resultado.violations.map((violacion) => `${violacion.id}: ${violacion.help}`);
+}
 
 function programacion(fecha: string): Programacion {
   return {
